@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intercepción Médica de Emergencia // Simulador de Física</title>
+    <!-- Carga de fuentes Sci-Fi y técnicas desde Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Enlace a la hoja de estilos externa -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Cabecera HUD Principal -->
+    <header>
+        <div class="header-title-container">
+            <h1 class="header-title" id="main-title">
+                TACTICAL INTERCEPTION <span>SYS // V1.4</span>
+            </h1>
+            <div class="header-subtitle">Simulación de Balística y Caída Libre Relativista</div>
+        </div>
+        <div class="header-status">
+            <div class="status-dot"></div>
+            <span>INTERCEPTOR ONLINE</span>
+        </div>
+    </header>
+
+    <!-- Contenedor del Dashboard -->
+    <div class="dashboard-container">
+        
+        <!-- Área del Canvas con overlays -->
+        <section class="canvas-section">
+            
+            <div class="canvas-wrapper">
+                <!-- Capa HUD flotante sobre el Canvas -->
+                <div class="hud-overlay">
+                    <div class="hud-card">
+                        <span class="hud-card-title">SISTEMA CHRONOS</span>
+                        <span class="hud-card-value" id="hud-timer">T + 0.000s</span>
+                    </div>
+                    <div class="hud-card">
+                        <span class="hud-card-title">ESTADO DE INTERCEPCIÓN</span>
+                        <span class="hud-card-value state-active" id="hud-status">STANDBY</span>
+                    </div>
+                </div>
+
+                <!-- Canvas de renderizado físico -->
+                <canvas id="physics-canvas" width="1000" height="600"></canvas>
+
+                <!-- Modal de Resultados de Simulación -->
+                <div class="simulation-result" id="result-modal">
+                    <h3 class="result-title" id="result-title">ÉXITO</h3>
+                    <p class="result-description" id="result-description">La carga médica ha sido capturada por la cápsula con éxito.</p>
+                    <div class="result-stats">
+                        <div class="result-stat-row">
+                            <span class="result-stat-label">Tiempo de Vuelo:</span>
+                            <span class="result-stat-val" id="stat-time">0.00s</span>
+                        </div>
+                        <div class="result-stat-row">
+                            <span class="result-stat-label">Altitud de Captura:</span>
+                            <span class="result-stat-val" id="stat-altitude">0.00m</span>
+                        </div>
+                        <div class="result-stat-row">
+                            <span class="result-stat-label">Distancia de Captura:</span>
+                            <span class="result-stat-val" id="stat-distance">0.00m</span>
+                        </div>
+                        <div class="result-stat-row">
+                            <span class="result-stat-label">Velocidad de Colisión:</span>
+                            <span class="result-stat-val" id="stat-speed">0.00 m/s</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-result-close" id="btn-result-close">Reiniciar Sistema</button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Panel de Control de Variables -->
+        <aside class="control-panel">
+            
+            <div>
+                <h2 class="panel-section-title">CONFIGURACIÓN DRON (x₀, y₀)</h2>
+                <div class="panel-divider"></div>
+            </div>
+
+            <!-- Posición horizontal del Dron (x0) -->
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Distancia del Dron (x₀)</span>
+                    <span class="control-value"><span id="val-x0">60</span> m</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="input-x0" min="30" max="90" value="60" step="1">
+                </div>
+            </div>
+
+            <!-- Altura inicial del Dron (y0) -->
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Altura del Dron (y₀)</span>
+                    <span class="control-value"><span id="val-y0">35</span> m</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="input-y0" min="10" max="48" value="35" step="1">
+                </div>
+            </div>
+
+            <div>
+                <h2 class="panel-section-title">CONFIGURACIÓN DISPARO (v₀, θ)</h2>
+                <div class="panel-divider"></div>
+            </div>
+
+            <!-- Velocidad inicial del Rover (v0) -->
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Velocidad Inicial (v₀)</span>
+                    <span class="control-value"><span id="val-v0">45</span> m/s</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="input-v0" min="15" max="80" value="45" step="1" class="accent-magenta">
+                </div>
+            </div>
+
+            <!-- Ángulo de disparo (theta) -->
+            <div class="control-group">
+                <div class="control-header">
+                    <span class="control-label">Ángulo de Disparo (θ)</span>
+                    <span class="control-value"><span id="val-angle">45.00</span>°</span>
+                </div>
+                <div class="slider-wrapper">
+                    <input type="range" id="input-angle" min="0" max="90" value="45.00" step="0.01" class="accent-magenta">
+                </div>
+            </div>
+
+            <div>
+                <h2 class="panel-section-title">OPCIONES VECTORIALES</h2>
+                <div class="panel-divider"></div>
+            </div>
+
+            <!-- Vector y Trajectoria Toggle -->
+            <label class="checkbox-container">
+                <input type="checkbox" id="check-vectors" checked>
+                <span class="custom-checkbox"></span>
+                <span class="checkbox-label">Mostrar Vectores y Guías</span>
+            </label>
+
+            <!-- Modo Desafío Toggle -->
+            <label class="checkbox-container">
+                <input type="checkbox" id="check-challenge">
+                <span class="custom-checkbox"></span>
+                <span class="checkbox-label">Modo Desafío (Sin Asistencias)</span>
+            </label>
+
+            <!-- Telemetría Dinámica de Alineación -->
+            <div class="telemetry-board">
+                <div class="telemetry-item">
+                    <span class="telemetry-label">Ángulo de Apuntado Real</span>
+                    <span class="telemetry-value" id="readout-aim-angle">30.2°</span>
+                </div>
+                <div class="telemetry-item">
+                    <span class="telemetry-label">Desviación Actual</span>
+                    <span class="telemetry-value" id="readout-deviation">+14.8°</span>
+                </div>
+                <div class="telemetry-status-box status-misaligned" id="readout-status-box">
+                    APUNTADO NO SINCRO
+                </div>
+            </div>
+
+            <!-- Botón de Auto-Apuntado Asistido -->
+            <button class="btn btn-helper" id="btn-auto-aim">
+                Establecer Apuntado Óptimo (Auto-Aim)
+            </button>
+
+            <div>
+                <h2 class="panel-section-title">EJECUCIÓN TÁCTICA</h2>
+                <div class="panel-divider"></div>
+            </div>
+
+            <!-- Controles de Simulación -->
+            <div class="button-grid">
+                <button class="btn btn-fire" id="btn-fire">
+                    DISPARAR INTERCEPTOR
+                </button>
+                <button class="btn btn-pause" id="btn-pause" disabled>
+                    Pausar
+                </button>
+                <button class="btn btn-reset" id="btn-reset">
+                    Reiniciar
+                </button>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Panel de Fórmulas y Explicaciones Físicas -->
+    <footer class="info-footer">
+        <div class="formula-container">
+            <div class="formula-card">
+                <div class="formula-card-title">Carga Médica (Caída Libre)</div>
+                <div class="formula-math">y_p(t) = y₀ + (1/2) * g * t²</div>
+                <div class="formula-desc">La carga se deja caer sin velocidad inicial en el eje vertical desde la posición horizontal fija x = x₀.</div>
+            </div>
+            <div class="formula-card">
+                <div class="formula-card-title">Cápsula Interceptora (Proyectil)</div>
+                <div class="formula-math">x_c(t) = (v₀ * cosθ) * t<br>y_c(t) = (v₀ * sinθ) * t - (1/2) * g * t²</div>
+                <div class="formula-desc">Movimiento bidimensional con velocidad constante en X y desaceleración gravitatoria constante en Y.</div>
+            </div>
+            <div class="formula-card">
+                <div class="formula-card-title">Teorema del Cazador y el Mono</div>
+                <div class="formula-math">tan(θ) = y_target / x_target</div>
+                <div class="formula-desc">Si el ángulo de disparo apunta directamente a la posición inicial del dron, la cápsula colisionará independientemente de v₀ (siempre que alcance la distancia antes de tocar el suelo).</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Lógica de Simulación Física de Producción en script externo -->
+    <script src="app.js"></script>
+</body>
+</html>
